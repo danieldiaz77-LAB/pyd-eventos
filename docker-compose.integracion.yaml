@@ -1,0 +1,5 @@
+# Usar solo con un nombre de proyecto nuevo y el env efímero del runbook.
+name: pyd-eventos
+services:
+  postgres:
+    ports: ['127.0.0.1:0:5432']
