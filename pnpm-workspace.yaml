@@ -24,7 +24,7 @@ catalog:
   'tailwindcss': '4.3.3'
   'typescript': '6.0.3'
   'vite': '8.1.6'
-  'vitest': '4.1.12'
+  'vitest': '5.1.2'
 
 # Conservar las versiones transitivas de la plantilla: compatibles con Node 22.22.0.
 # Ver docs/integracion/resolucion-msw.md.
