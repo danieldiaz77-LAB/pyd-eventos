@@ -23,7 +23,7 @@ catalog:
   'react-router': '8.3.0'
   'tailwindcss': '4.3.3'
   'typescript': '6.0.3'
-  'vite': '8.1.6'
+  'vite': '8.4.1'
   'vitest': '4.1.12'
 
 # Conservar las versiones transitivas de la plantilla: compatibles con Node 22.22.0.
