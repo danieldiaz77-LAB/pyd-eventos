@@ -194,3 +194,59 @@ Toda subida de versión va en un PR propio, con aprobación y justificada respec
 ### Siguiente paso
 
 1. Daniel hace commit, push y el PR; después del merge, cierra los 18 PR abiertos de Dependabot y borra sus ramas con `gh pr close --delete-branch`.
+
+## 2026-12-10: contratos externos
+
+- **Rama:** `feat/contratos-externos`, creada desde `main` en `c4ddb53` (igual a `origin/main`, después del merge del PR #23).
+- **Qué cambió:**
+  - `contracts/externos/`: copias fijas de los contratos de G8 (stock), G9 (registro de ventas), G5 (ranking y rentabilidad) y G6 (base técnica), descargadas sin editar desde un commit fijo de cada repo. Contra ellas se programan los mocks de MSW. Las de G8 y G6 son idénticas, byte a byte, a las de pyd-compras (`126c7e8`).
+  - `contracts/externos/README.md`: para qué sirve la carpeta, la tabla con repo, commit, SHA-256 y qué usamos de cada contrato, cómo actualizar uno y las preguntas abiertas.
+  - `.prettierignore`: `contracts/externos/`, para que nadie reformatee las copias.
+- **Qué no cambió:** `ci.yml`, `sonar-project.properties`, `contracts/openapi.yaml` y el código.
+
+### Contratos fijados
+
+| Grupo | Archivo                        | Commit     | SHA-256                 |
+| :---- | :----------------------------- | :--------- | :---------------------- |
+| G8    | `g8-stock.openapi.yaml`        | `c47183d…` | `2556fbc2…70554e0c1d77` |
+| G9    | `g9-ventas.openapi.yaml`       | `978d21e…` | `2e1bb871…cf26fadcdaa4` |
+| G5    | `g5-ranking.openapi.yaml`      | `dbcfe31…` | `26c8c698…4db469ff8125` |
+| G6    | `g6-base-tecnica.openapi.yaml` | `1685b34…` | `bd7040dd…7688b8644940` |
+
+Valores completos en `contracts/externos/README.md`. Los 4 tienen fin de línea LF, así que `.gitattributes` (`eol=lf`) no cambia sus bytes al hacer commit.
+
+### Qué herramientas leen `contracts/`
+
+Son las mismas que en pyd-compras: `package.json`, `lefthook.yml`, `.prettierignore`, `scripts/contrato.mjs`, `scripts/tareas.mjs` y `ci.yml` no tienen otra diferencia que el nombre del repo.
+
+| Herramienta                                          | Efecto sobre `contracts/externos/`                                                                                                                                |
+| :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format` (dentro de `pnpm verify`)              | Sin la línea en `.prettierignore` fallaba en los 4 contratos (`prettier --check --ignore-path .no-existe`: exit 1). Con ella, los salta                           |
+| `lefthook` pre-commit (`prettier --write`)           | Sin el ignore los habría reformateado al hacer commit y cambiado su SHA-256. Prettier respeta `.prettierignore` también con archivos explícitos                   |
+| `scripts/contrato.mjs generated` (`check:generated`) | Revisa toda la carpeta `contracts`: falla si hay archivos sin seguimiento o diferencias con `HEAD`. Pasa una vez hecho el commit; antes del commit falla en local |
+| `codegen`, `check:contract` (oasdiff), e2e           | Solo leen o escriben `contracts/openapi.yaml`; no tocan `externos/`                                                                                               |
+| gitleaks (pre-commit y CI)                           | `gitleaks dir contracts/externos`: "no leaks found"                                                                                                               |
+| Trivy fs (`misconfig`, `secret`)                     | No se corrió en local (Trivy no está instalado en este equipo); lo corre el job `seguridad` de la CI                                                              |
+| oxlint, `arquitectura.mjs`, Sonar, hadolint          | No leen `contracts/` (`apps/web/src`, `sonar.sources` y Dockerfiles)                                                                                              |
+
+### Verificación (Windows, PowerShell 5.1, herramientas de `scripts/entorno-local.ps1`)
+
+| Comando                                                                               | Resultado                                                                                                     |
+| :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------ |
+| `curl.exe -sSfL -o contracts/externos/<archivo> <url>` (4 archivos)                   | exit 0 en los 4                                                                                               |
+| `Get-FileHash -Algorithm SHA256`                                                      | Los 4 coinciden con el valor esperado                                                                         |
+| `pnpm verify`                                                                         | exit 0: prettier ok; Go `e2e`, `internal/api` e `internal/config` ok; Vitest 2 archivos, 3 pruebas; builds ok |
+| `pnpm format` (todo el repo) y `prettier --check --ignore-path .no-existe` del README | exit 0 en los dos                                                                                             |
+| Búsqueda de términos prohibidos (repo completo y archivos nuevos)                     | Sin resultados                                                                                                |
+
+### Preguntas abiertas
+
+- **G9:** cómo se marca el canal o el evento de una venta (RF-VEN-06), que hoy no existe; si `GET /api/ventas` va a filtrar por fecha (y por evento); qué valores toma `estado`.
+- **G5:** cuándo se quita `/api/v1/ejemplos` (viene de la plantilla) y qué endpoints de ranking y rentabilidad quedan; qué permiso piden sus rutas, que exigen sesión pero no lo declaran.
+- **G8:** si habrá ubicaciones y traslados (hoy solo `entrada`, `salida` y `ajuste`). `Idempotency-Key` ya es obligatorio en `POST /api/v1/movimientos`; falta saber cuánto tiempo se guarda cada clave.
+
+### Siguiente paso
+
+1. Daniel hace commit, push y el PR.
+2. Mocks de MSW para G8, G9, G5 y G6 a partir de estos contratos.
+3. Enviar las preguntas abiertas a G9, G5 y G8.
