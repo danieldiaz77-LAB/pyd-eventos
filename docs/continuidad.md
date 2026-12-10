@@ -101,6 +101,58 @@ La documentación de GitHub no menciona las directivas `go`/`toolchain` de `go.m
 
 Daniel hace el commit y el push. Después: revisar la CI y el segundo análisis de Sonar, y decidir sobre el PR de Dependabot.
 
+## 2026-12-08: estado al cierre de sesión y decisiones del equipo
+
+### Estado
+
+- **Rama:** `main`. **SHA:** `2a0df17` ("Crear pyd-eventos desde pyd-compras (5b2c202, plantilla 8460c02)"), igual a `origin/main` después de `git fetch --prune origin`. Working tree limpio, sin stash.
+- **Hecho:** repo creado desde pyd-compras con la base técnica y la bitácora inicial. El estado del pipeline y de Sonar después del push no se verificó en esta sesión.
+- **No hecho:**
+  - contrato de eventos (el servicio solo expone `/healthz` y `/readyz`);
+  - `docs/modos-de-falla.md` de eventos;
+  - `contracts/externos/`;
+  - propuesta de `.github/dependabot.yml`, que sigue sin aplicar;
+  - número de servicio N.
+- **Análisis de pyd-bazar-app:** `C:\dev\pyd-bazar\_analisis\plan-pyd-bazar-app.md`, fuera de los repos, del 30-11.
+
+### PRs de Dependabot vistos
+
+Ramas `dependabot/*` en el remoto, relacionadas con su PR por SHA (`git ls-remote origin 'refs/pull/*/head'`). 18 PR abiertos de Dependabot en cada repo (revisado en GitHub el 08/12).
+
+|    PR    | Cambio                                         | Observación                                                            |
+| :------: | :--------------------------------------------- | :--------------------------------------------------------------------- |
+|   #15    | node 22.22.0 → 26.14.0 (`apps/web/Dockerfile`) | **No permitido por el DAS** (Node 22): cerrar con `@dependabot ignore` |
+|   #10    | alpine 3.23.7 → 3.24.4 (migrate)               | Revisar                                                                |
+|  #2, #6  | distroless `f7f8f72` → `8ce6dd8` (api y web)   | Revisar                                                                |
+|   #11    | sonarqube-scan-action 8.4.0 → 8.5.1            | Revisar                                                                |
+|    #7    | setup-go 7.0.0 → 7.1.0                         | Revisar                                                                |
+|   #14    | setup-node 7.1.0 → 7.2.0                       | Revisar                                                                |
+|    #3    | upload-artifact 4.6.2 → 7.0.2                  | Revisar; esta acción tampoco está en el DAS                            |
+|   #12    | pnpm/action-setup 6.1.0 → 6.1.1                | Revisar                                                                |
+|   #13    | keyfunc 3.9.1 → 3.9.2                          | Revisar                                                                |
+|    #9    | huma 2.34.1 → 2.41.0                           | En pyd-compras subía la directiva `go` a 1.26.10                       |
+|   #16    | golang-jwt 5.3.1 → 5.4.0                       | Revisar                                                                |
+|    #8    | pgx 5.10.0 → 5.13.0                            | Revisar                                                                |
+|   #17    | react-dom y @types/react-dom                   | Revisar                                                                |
+|   #20    | prettier 3.9.6 → 3.10.2                        | Revisar                                                                |
+|   #19    | vite 8.1.6 → 8.4.1                             | Revisar                                                                |
+| #18, #21 | vitest y @vitest/coverage-v8 4.1.12 → 5.1.2    | Versión mayor                                                          |
+
+Toda subida de versión va en un PR propio, con aprobación y justificada respecto del DAS en `docs/versiones.md`.
+
+### Decisiones del equipo
+
+- **Se mantiene el plan de microservicios:** `pyd-compras` y `pyd-eventos` separados, y `pyd-bazar-app` por crear.
+- **Despliegue:** una sola VM con Docker Compose, Caddy, un PostgreSQL con una base por servicio e imágenes de GHCR fijadas por SHA.
+- **Base común:** solo se despliegan los servicios que PyD necesita. La tabla de derivación está por confirmar con el cliente.
+
+### Próximos pasos
+
+1. Revisar los PRs de Dependabot.
+2. Copiar los contratos de los grupos de PINGESO-EJECU a `contracts/externos/`, empezando por G3, G8 y G9.
+3. Hacer el contrato borrador en Go/Huma con datos simulados y `docs/modos-de-falla.md`.
+4. Crear `pyd-bazar-app`.
+
 ## 2026-12-10: parche de Alpine en la imagen migrate
 
 - **Rama:** `fix/parche-alpine-migrate`, creada desde `main` en `2a0df17` (igual a `origin/main`).
@@ -127,3 +179,18 @@ Daniel hace el commit y el push. Después: revisar la CI y el segundo análisis 
 
 1. Daniel hace commit, push y el PR del parche.
 2. Pausa de Dependabot en `pyd-eventos`, en la rama `chore/pausar-dependabot`, con la entrada del 08/12 que quedó en el stash.
+
+## 2026-12-10: Dependabot pausado
+
+- **Rama:** `chore/pausar-dependabot`, creada desde `main` en `616a485` (igual a `origin/main`).
+- **Decisión:** el mismo cambio que en pyd-compras (PR #23, merge `7ae1737`). Daniel, jefe de proyecto, pausa los PR de actualización de Dependabot para que el equipo se enfoque en el ensamblaje del 21/12. Es una pausa temporal: la configuración no se borra, porque el DAS exige Dependabot o Renovate.
+- **Qué cambió:**
+  - `.github/dependabot.yml`: `open-pull-requests-limit: 0` en las 5 entradas (github-actions, npm, gomod y docker en `/apps/api` y `/apps/web`), más un comentario que dice cómo reactivarlo. No cambió nada más; el archivo queda idéntico al de pyd-compras en `main`.
+  - `docs/versiones.md`: fila "Dependabot" en "Otras diferencias con el DAS oficial".
+  - Esta bitácora: entrada del 08/12 (no se había subido).
+- **Qué no cambia:** las alertas de seguridad siguen activas. Toda subida de versión sigue yendo en un PR propio, justificada en `docs/versiones.md`.
+- **Para reactivar:** quitar `open-pull-requests-limit: 0` de cada entrada.
+
+### Siguiente paso
+
+1. Daniel hace commit, push y el PR; después del merge, cierra los 18 PR abiertos de Dependabot y borra sus ramas con `gh pr close --delete-branch`.

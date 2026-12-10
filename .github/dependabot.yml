@@ -1,22 +1,28 @@
+# Pausado temporalmente por decisión del jefe de proyecto (09/12/2026). Para reactivar, quitar open-pull-requests-limit: 0.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: gomod
     directory: /apps/api
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: docker
     directory: /apps/api
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: docker
     directory: /apps/web
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
