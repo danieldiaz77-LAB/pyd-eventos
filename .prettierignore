@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 contracts/openapi.yaml
+contracts/externos/
 apps/web/src/api/schema.d.ts
 docs/referencias/
 docs/evidencias/versiones.json
