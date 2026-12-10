@@ -100,3 +100,30 @@ La documentación de GitHub no menciona las directivas `go`/`toolchain` de `go.m
 ### Siguiente paso
 
 Daniel hace el commit y el push. Después: revisar la CI y el segundo análisis de Sonar, y decidir sobre el PR de Dependabot.
+
+## 2026-12-10: parche de Alpine en la imagen migrate
+
+- **Rama:** `fix/parche-alpine-migrate`, creada desde `main` en `2a0df17` (igual a `origin/main`).
+- **Problema:** la base `alpine:3.23.7` de la imagen migrate trae 7 hallazgos HIGH con arreglo disponible, los mismos que hicieron fallar el paso "Trivy migrate" del check `imagen` en pyd-compras:
+  - `busybox`, `busybox-binsh` y `ssl_client` 1.37.0-r30 → corregidos en 1.37.0-r31 (CVE-2026-140044);
+  - `libcrypto3` y `libssl3` 3.5.9-r0 → corregidos en 3.5.10-r0 (CVE-2026-107494 y CVE-2026-124709).
+- **Decisión:** el mismo parche que en pyd-compras (PR #24, commit `b3e4a5f`). Se mantiene `alpine:3.23.7` con su digest y se actualizan solo esos 5 paquetes, con versiones fijas, desde la rama v3.23. El PR #10 de Dependabot propone subir a `alpine:3.24.4`; no hace falta cambiar de base.
+- **Qué cambió:**
+  - `apps/api/Dockerfile.migrate`: bajo el `FROM` de runtime, `RUN apk add --no-cache busybox=1.37.0-r31 busybox-binsh=1.37.0-r31 ssl_client=1.37.0-r31 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0`, con un comentario. Va antes de `USER 65532:65532`, porque `apk` necesita root. El archivo queda idéntico al de pyd-compras en `main`.
+  - `docs/versiones.md`: fila "Paquetes de Alpine en la imagen migrate" en "Actualizaciones".
+
+### Verificación (Windows, Docker 29.2.1, contenedores temporales con `--rm`)
+
+| Comando                                                                                                                                  | Resultado                                                                                                                                    |
+| :--------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker run --rm alpine:3.23.7@sha256:ff7f0c72… sh -c "apk update -q && apk policy busybox busybox-binsh ssl_client libcrypto3 libssl3"` | Instaladas 1.37.0-r30 y 3.5.9-r0; disponibles 1.37.0-r31 y 3.5.10-r0 en `https://dl-cdn.alpinelinux.org/alpine/v3.23/main`                   |
+| hadolint v2.15.1 (`--failure-threshold error`, como en la CI)                                                                            | exit 0, sin avisos                                                                                                                           |
+| `docker build --pull -f apps/api/Dockerfile.migrate -t pyd-eventos-migrate:parche .`                                                     | exit 0                                                                                                                                       |
+| `apk list --installed` dentro de la imagen                                                                                               | `busybox`, `busybox-binsh` y `ssl_client` 1.37.0-r31; `libcrypto3` y `libssl3` 3.5.10-r0; la imagen corre como `uid=65532`                   |
+| Trivy 0.76.1 `image --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1` (sobre `docker save` de la imagen)   | exit 0: 0 vulnerabilidades en Alpine y en `goose`                                                                                            |
+| Prueba de rotura: el mismo Trivy sobre la base `alpine:3.23.7` sin el parche                                                             | exit 1: 7 HIGH (CVE-2026-140044 en `busybox`, `busybox-binsh` y `ssl_client`; CVE-2026-107494 y CVE-2026-124709 en `libcrypto3` y `libssl3`) |
+
+### Siguiente paso
+
+1. Daniel hace commit, push y el PR del parche.
+2. Pausa de Dependabot en `pyd-eventos`, en la rama `chore/pausar-dependabot`, con la entrada del 08/12 que quedó en el stash.
