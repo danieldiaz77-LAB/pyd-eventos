@@ -46,7 +46,7 @@ Set-Location pyd-eventos
 ```text
 .tools\
   node-v22.22.0-win-x64\     node.exe, npm.cmd
-  go1.26.11\bin\             go.exe
+  go1.26.12\bin\             go.exe
   pnpm\node_modules\.bin\    pnpm.cmd
   gitleaks\                  gitleaks.exe
   actionlint\                actionlint.exe
@@ -59,7 +59,7 @@ Descarga cada archivo desde su sitio o release oficial y compara su SHA-256 con 
 | Herramienta      | Archivo para Windows x64             | Descarga                                                                                          | Checksums oficiales                                                                            | SHA-256                                                            |
 | :--------------- | :----------------------------------- | :------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- |
 | Node.js 22.22.0  | `node-v22.22.0-win-x64.zip`          | <https://nodejs.org/dist/v22.22.0/node-v22.22.0-win-x64.zip>                                      | <https://nodejs.org/dist/v22.22.0/SHASUMS256.txt>                                              | `c97fa376d2becdc8863fcd3ca2dd9a83a9f3468ee7ccf7a6d076ec66a645c77a` |
-| Go 1.26.11       | `go1.26.11.windows-amd64.zip`        | <https://go.dev/dl/go1.26.11.windows-amd64.zip>                                                   | Columna SHA256 en <https://go.dev/dl/>                                                         | `71ae086f0137e665f855a811cc119152b6a783e0bbc1b906e709f46d80141eb0` |
+| Go 1.26.12       | `go1.26.12.windows-amd64.zip`        | <https://go.dev/dl/go1.26.12.windows-amd64.zip>                                                   | Columna SHA256 en <https://go.dev/dl/>                                                         | `9c7ccefaccc9865cc5493fb02f6eddc053d45acbc6e86f30ab6c400613d7fcf4` |
 | Gitleaks 8.30.1  | `gitleaks_8.30.1_windows_x64.zip`    | <https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip>  | <https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt> | `d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e` |
 | actionlint 1.7.7 | `actionlint_1.7.7_windows_amd64.zip` | <https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_windows_amd64.zip> | <https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_checksums.txt>  | `7f12f1801bca3d480d67aaf7774f4c2a6359a3ca8eebe382c95c10c9704aa731` |
 
@@ -79,10 +79,10 @@ function Get-Herramienta($url, $sha256) {
 $zip = Get-Herramienta 'https://nodejs.org/dist/v22.22.0/node-v22.22.0-win-x64.zip' 'c97fa376d2becdc8863fcd3ca2dd9a83a9f3468ee7ccf7a6d076ec66a645c77a'
 Expand-Archive $zip -DestinationPath .tools
 
-# Go: el zip trae una carpeta "go"; se renombra a go1.26.11
-$zip = Get-Herramienta 'https://go.dev/dl/go1.26.11.windows-amd64.zip' '71ae086f0137e665f855a811cc119152b6a783e0bbc1b906e709f46d80141eb0'
+# Go: el zip trae una carpeta "go"; se renombra a go1.26.12
+$zip = Get-Herramienta 'https://go.dev/dl/go1.26.12.windows-amd64.zip' '9c7ccefaccc9865cc5493fb02f6eddc053d45acbc6e86f30ab6c400613d7fcf4'
 Expand-Archive $zip -DestinationPath .tmp\go-zip
-Move-Item .tmp\go-zip\go .tools\go1.26.11
+Move-Item .tmp\go-zip\go .tools\go1.26.12
 
 # Gitleaks y actionlint: el ejecutable va directo en su carpeta
 $zip = Get-Herramienta 'https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip' 'd29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e'
@@ -109,7 +109,7 @@ En cada terminal nueva, desde la raíz del repositorio:
 $env:GOTOOLCHAIN = 'local'
 node -v            # v22.22.0
 pnpm -v            # 10.13.1
-go version         # go version go1.26.11 windows/amd64
+go version         # go version go1.26.12 windows/amd64
 gitleaks version   # 8.30.1
 ```
 
@@ -131,7 +131,7 @@ pnpm --dir apps/web exec playwright install chromium
 
 | Variable                                | Cuándo                                         | Por qué                                                                              |
 | :-------------------------------------- | :--------------------------------------------- | :----------------------------------------------------------------------------------- |
-| `$env:GOTOOLCHAIN = 'local'`            | Siempre, después de cargar `entorno-local.ps1` | Usa el Go 1.26.11 de `.tools` y no descarga otro                                     |
+| `$env:GOTOOLCHAIN = 'local'`            | Siempre, después de cargar `entorno-local.ps1` | Usa el Go 1.26.12 de `.tools` y no descarga otro                                     |
 | `$env:NO_COLOR = '1'; $env:CI = 'true'` | Antes de `git commit` y `git push`             | Los hooks de lefthook corren sin animación; sin esto la terminal de Windows se traba |
 
 ## Comandos útiles

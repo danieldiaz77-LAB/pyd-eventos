@@ -250,3 +250,15 @@ Son las mismas que en pyd-compras: `package.json`, `lefthook.yml`, `.prettierign
 1. Daniel hace commit, push y el PR.
 2. Mocks de MSW para G8, G9, G5 y G6 a partir de estos contratos.
 3. Enviar las preguntas abiertas a G9, G5 y G8.
+
+## 2026-12-28: Go 1.26.12 y Vite 8.1.7
+
+- **Rama:** `chore/go-1.26.12-vite-8.1.7`. **Base:** `main` en `a7908bc`. **Responsable:** Eduardo.
+- **Motivo:** Go 1.26.12 corrige fallas de seguridad en `mime`, `mime/multipart` y `net/http`; Vite 8.1.7 corrige GHSA-p4f5-76q4-ffq7 (CRITICAL). Son las mismas versiones que usa `ejecu-productos`.
+- **Qué cambió:** toolchain de Go, `go-version` del CI (2 jobs), imagen `golang` de build de los 3 Dockerfiles (ahora `alpine3.24`), Vite en el catalog y el lockfile, y la guía de herramientas de Windows.
+- **Sin cambios:** código de la API y del frontend, contrato, migraciones, imágenes finales (distroless y `alpine:3.23.7`) y umbrales del pipeline.
+
+### Siguiente paso
+
+1. En Windows, instalar Go 1.26.12 en `.tools\go1.26.12` siguiendo el README; `scripts/entorno-local.ps1` ya apunta ahí.
+2. Contrato de Eventos con datos simulados y `docs/modos-de-falla.md`.
