@@ -3,6 +3,7 @@ package store
 import (
 	"cmp"
 	"context"
+	"maps"
 	"slices"
 	"sync"
 )
@@ -16,8 +17,9 @@ type Memoria struct {
 
 // registro es un evento con lo que cuelga de él.
 type registro struct {
-	evento Evento
-	gastos []Gasto
+	evento     Evento
+	gastos     []Gasto
+	mercaderia map[string]Mercaderia // por producto
 }
 
 var _ Store = (*Memoria)(nil)
@@ -53,7 +55,7 @@ func (m *Memoria) escribir(id string, escritura func(*registro) error) error {
 func (m *Memoria) CrearEvento(_ context.Context, evento Evento) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.eventos[evento.ID] = &registro{evento: evento}
+	m.eventos[evento.ID] = &registro{evento: evento, mercaderia: map[string]Mercaderia{}}
 	return nil
 }
 
@@ -119,6 +121,26 @@ func (m *Memoria) EliminarGasto(_ context.Context, eventoID, gastoID string, per
 			return ErrGastoNoExiste
 		}
 		r.gastos = slices.Delete(r.gastos, posicion, posicion+1)
+		return nil
+	})
+}
+
+func (m *Memoria) ListarMercaderia(_ context.Context, eventoID string) ([]Mercaderia, error) {
+	var lineas []Mercaderia
+	err := m.leer(eventoID, func(r *registro) {
+		lineas = slices.SortedFunc(maps.Values(r.mercaderia), func(a, b Mercaderia) int {
+			return cmp.Compare(a.ProductoID, b.ProductoID)
+		})
+	})
+	return lineas, err
+}
+
+func (m *Memoria) GuardarMercaderia(_ context.Context, eventoID string, linea Mercaderia, permitir func(Evento) error) error {
+	return m.escribir(eventoID, func(r *registro) error {
+		if err := permitir(r.evento); err != nil {
+			return err
+		}
+		r.mercaderia[linea.ProductoID] = linea
 		return nil
 	})
 }

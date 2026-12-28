@@ -96,6 +96,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/eventos/{id}/mercaderia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista la mercadería de un evento
+         * @description Devuelve las unidades cargadas y devueltas de cada producto.
+         */
+        get: operations["listar-mercaderia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}/mercaderia/{producto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Guarda las unidades de un producto
+         * @description Deja al producto con las cantidades enviadas, que son totales. Repetir la petición da el mismo resultado. No mueve el stock ni comprueba que el producto exista. Un evento cerrado responde 422.
+         */
+        put: operations["guardar-mercaderia"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -388,6 +428,26 @@ export interface components {
              */
             tipo: "stand" | "patente" | "arriendo" | "transporte" | "estacionamiento" | "colacion" | "otro";
         };
+        GuardarMercaderiaBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/GuardarMercaderiaBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Total de unidades que se llevaron al evento.
+             * @example 40
+             */
+            cargada: number;
+            /**
+             * Format: int64
+             * @description Total de unidades que volvieron. No puede superar a las cargadas.
+             * @example 3
+             */
+            devuelta: number;
+        };
         ListarEventosBody: {
             /**
              * Format: uri
@@ -419,6 +479,48 @@ export interface components {
              * @example 1
              */
             total: number;
+        };
+        ListarMercaderiaBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/ListarMercaderiaBody.json
+             */
+            readonly $schema?: string;
+            /** @description Una línea por producto. */
+            mercaderia: components["schemas"]["Mercaderia"][];
+            /**
+             * Format: int64
+             * @description Cantidad de productos. No es la suma de las unidades.
+             * @example 1
+             */
+            total: number;
+        };
+        Mercaderia: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/Mercaderia.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Unidades que se llevaron al evento.
+             * @example 40
+             */
+            cargada: number;
+            /**
+             * Format: int64
+             * @description Unidades que volvieron.
+             * @example 3
+             */
+            devuelta: number;
+            /**
+             * Format: uuid
+             * @description Identificador del producto en el servicio de Productos.
+             * @example 9b2b6c1e-4f3a-4c1d-9a7e-2f5b8c3d1e4f
+             */
+            producto_id: string;
         };
         SaludBody: {
             /**
@@ -862,6 +964,148 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "listar-mercaderia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListarMercaderiaBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "guardar-mercaderia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+                /** @description Identificador del producto en el servicio de Productos. */
+                producto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarMercaderiaBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mercaderia"];
+                };
             };
             /** @description Unauthorized */
             401: {

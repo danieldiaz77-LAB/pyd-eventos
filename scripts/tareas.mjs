@@ -151,6 +151,7 @@ switch (process.argv[2]) {
       'TestAutenticacionBinarioReal',
       'TestEventosReal',
       'TestGastosReal',
+      'TestMercaderiaReal',
       'TestFechasSinZonaHoraria',
       'TestRechazosDeArranque',
       'TestSaludYDisponibilidad',

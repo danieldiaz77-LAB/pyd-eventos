@@ -40,6 +40,14 @@ type Gasto struct {
 	CreadoEn     time.Time
 }
 
+// Mercaderia son las unidades de un producto que se llevaron al evento y las que
+// volvieron. El producto pertenece al servicio de Productos.
+type Mercaderia struct {
+	ProductoID string
+	Cargada    int64
+	Devuelta   int64
+}
+
 // Errores cuando no se encuentra lo que se busca.
 var (
 	ErrEventoNoExiste = errors.New("el evento no existe")
@@ -64,4 +72,9 @@ type Store interface {
 	ListarGastos(ctx context.Context, eventoID string) ([]Gasto, error)
 	AgregarGasto(ctx context.Context, eventoID string, gasto Gasto, permitir func(Evento) error) error
 	EliminarGasto(ctx context.Context, eventoID, gastoID string, permitir func(Evento) error) error
+
+	// ListarMercaderia la devuelve ordenada por producto.
+	ListarMercaderia(ctx context.Context, eventoID string) ([]Mercaderia, error)
+	// GuardarMercaderia crea o reemplaza la línea del producto en el evento.
+	GuardarMercaderia(ctx context.Context, eventoID string, linea Mercaderia, permitir func(Evento) error) error
 }
