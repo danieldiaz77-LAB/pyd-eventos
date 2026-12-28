@@ -263,3 +263,21 @@ Son las mismas que en pyd-compras: `package.json`, `lefthook.yml`, `.prettierign
 
 1. En Windows, instalar Go 1.26.12 en `.tools\go1.26.12` siguiendo el README; `scripts/entorno-local.ps1` ya apunta ahí.
 2. Contrato de Eventos con datos simulados y `docs/modos-de-falla.md`.
+
+## 2026-12-28: contrato de eventos, gastos y mercadería
+
+- **Rama:** `feat/contrato-eventos`, creada sobre `chore/go-1.26.12-vite-8.1.7`. **Responsable:** Eduardo.
+- **Qué cambió:** 9 operaciones de eventos, gastos y mercadería, con permiso por operación (`x-permiso`). Capas Handler → Service → Store y datos en memoria.
+- **Para el PR 3:** implementar `store.Store` con PostgreSQL. Las funciones `cambiar` y `permitir` que recibe el store deben correr dentro de la transacción, con la fila del evento bloqueada (`SELECT … FOR UPDATE`).
+- **Sin cambios:** tablas, frontend (salvo los tipos generados), versiones, CI y umbrales.
+
+### Preguntas abiertas
+
+- El listado responde `{ eventos, total }`, como `ejecu-productos`, que no tiene páginas. ¿Se necesitará paginar?
+- Un evento cerrado responde 422, como los rechazos por estado de `ejecu-productos`. ¿El equipo prefiere 409?
+- `info.title` del contrato y el campo `servicio` del log todavía dicen "Base técnica", como en la plantilla.
+
+### Siguiente paso
+
+1. Mergear primero el PR de versiones y después este.
+2. PR 3: eventos, gastos y mercadería en PostgreSQL.

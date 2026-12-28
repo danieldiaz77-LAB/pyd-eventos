@@ -2,7 +2,7 @@
 
 Servicio de **eventos y ferias, gastos fijos y meta diaria** de PyD Bazar SpA, la tienda de artículos de colección, libros de arte, juegos de mesa y juguetería. Cubre los requisitos RF-EVE-01 a 05 y RF-GAS-01 a 03. Forma parte del sistema que arma el grupo cliente de PyD Bazar en el curso PINGESO (USACH), junto con `pyd-compras` y la aplicación `pyd-bazar-app`.
 
-Parte de la plantilla técnica del Grupo 5 de desarrollo, [`danieldiaz77-LAB/pingeso-grupo5`](https://github.com/danieldiaz77-LAB/pingeso-grupo5) (commit `8460c02c8fd4d4dbe8e93d1d461f46cb58683b26`), ya limpia de código de ejemplo en [`pyd-compras`](https://github.com/danieldiaz77-LAB/pyd-compras) (commit `5b2c202`). Hoy el servicio solo expone la base técnica (`/healthz` y `/readyz`), sin lógica de eventos. El detalle está en [docs/continuidad.md](docs/continuidad.md).
+Parte de la plantilla técnica del Grupo 5 de desarrollo, [`danieldiaz77-LAB/pingeso-grupo5`](https://github.com/danieldiaz77-LAB/pingeso-grupo5) (commit `8460c02c8fd4d4dbe8e93d1d461f46cb58683b26`), ya limpia de código de ejemplo en [`pyd-compras`](https://github.com/danieldiaz77-LAB/pyd-compras) (commit `5b2c202`). Hoy expone el contrato de eventos, gastos y mercadería, con los datos en memoria: se pierden al reiniciar la API. Con `API_ENV=dev` parte con eventos ficticios y publica la documentación en `/api/docs`. El detalle está en [docs/continuidad.md](docs/continuidad.md).
 
 Arquitectura: API en Go con Huma (capas Handler → Service → Store, contrato OpenAPI generado desde el código), PostgreSQL 17.11 y frontend React + Vite con microcomponentes en `apps/web/src/componentes/<nombre>/`.
 
