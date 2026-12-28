@@ -58,5 +58,6 @@ func Nueva(base Comprobador, servicio *service.Eventos, ambiente string) (*http.
 	})
 	m := &manejadores{servicio: servicio}
 	m.registrarEventos(contrato)
+	m.registrarGastos(contrato)
 	return mux, contrato
 }

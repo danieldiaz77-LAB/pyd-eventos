@@ -20,6 +20,7 @@
 - fondo negativo: 422 en body.fondo_inicial
 - fondo con decimales: 422 en body.fondo_inicial
 - fondo como texto: 422 en body.fondo_inicial
+- fondo más grande de lo permitido: 422 en body.fondo_inicial
 - estado enviado por el cliente: 422 en body.estado
 - campo repetido en mayúsculas: 422 en body.FONDO_INICIAL
 - JSON mal formado: 400 en body

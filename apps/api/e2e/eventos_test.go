@@ -65,6 +65,7 @@ func TestEventosReal(t *testing.T) {
 		alCrear("fondo negativo", con(valido, "fondo_inicial", -1), 422, "body.fondo_inicial"),
 		alCrear("fondo con decimales", con(valido, "fondo_inicial", 10.5), 422, "body.fondo_inicial"),
 		alCrear("fondo como texto", con(valido, "fondo_inicial", "100"), 422, "body.fondo_inicial"),
+		alCrear("fondo más grande de lo permitido", con(valido, "fondo_inicial", 1e30), 422, "body.fondo_inicial"),
 		alCrear("estado enviado por el cliente", con(valido, "estado", "en_curso"), 422, "body.estado"),
 		alCrear("campo repetido en mayúsculas", con(valido, "FONDO_INICIAL", -1), 422, "body.FONDO_INICIAL"),
 		alCrear("JSON mal formado", "{", 400, "body"),

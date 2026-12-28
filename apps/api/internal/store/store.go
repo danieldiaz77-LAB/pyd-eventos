@@ -30,8 +30,21 @@ type Evento struct {
 	ActualizadoEn time.Time
 }
 
-// ErrEventoNoExiste indica que no hay un evento con ese identificador.
-var ErrEventoNoExiste = errors.New("el evento no existe")
+// Gasto es un gasto de un evento. Monto va en pesos.
+type Gasto struct {
+	ID           string
+	Tipo         string
+	Concepto     string
+	Monto        int64
+	PagadoDeCaja bool
+	CreadoEn     time.Time
+}
+
+// Errores cuando no se encuentra lo que se busca.
+var (
+	ErrEventoNoExiste = errors.New("el evento no existe")
+	ErrGastoNoExiste  = errors.New("el gasto no existe")
+)
 
 // Store es todo lo que el service necesita para guardar y leer. Memoria lo
 // implementa en este PR; PostgreSQL la reemplaza en el siguiente.
@@ -43,4 +56,12 @@ type Store interface {
 	// ActualizarEvento guarda lo que devuelve cambiar. Si cambiar falla, el
 	// evento queda como estaba. Nadie más escribe el evento mientras tanto.
 	ActualizarEvento(ctx context.Context, id string, cambiar func(Evento) (Evento, error)) (Evento, error)
+
+	// Las escrituras de aquí abajo ejecutan permitir con el evento bloqueado y,
+	// si falla, no guardan nada.
+
+	// ListarGastos los devuelve en el orden en que se registraron.
+	ListarGastos(ctx context.Context, eventoID string) ([]Gasto, error)
+	AgregarGasto(ctx context.Context, eventoID string, gasto Gasto, permitir func(Evento) error) error
+	EliminarGasto(ctx context.Context, eventoID, gastoID string, permitir func(Evento) error) error
 }

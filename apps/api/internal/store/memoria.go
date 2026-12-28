@@ -17,6 +17,7 @@ type Memoria struct {
 // registro es un evento con lo que cuelga de él.
 type registro struct {
 	evento Evento
+	gastos []Gasto
 }
 
 var _ Store = (*Memoria)(nil)
@@ -90,4 +91,34 @@ func (m *Memoria) ActualizarEvento(_ context.Context, id string, cambiar func(Ev
 		return nil
 	})
 	return evento, err
+}
+
+func (m *Memoria) ListarGastos(_ context.Context, eventoID string) ([]Gasto, error) {
+	var gastos []Gasto
+	err := m.leer(eventoID, func(r *registro) { gastos = slices.Clone(r.gastos) })
+	return gastos, err
+}
+
+func (m *Memoria) AgregarGasto(_ context.Context, eventoID string, gasto Gasto, permitir func(Evento) error) error {
+	return m.escribir(eventoID, func(r *registro) error {
+		if err := permitir(r.evento); err != nil {
+			return err
+		}
+		r.gastos = append(r.gastos, gasto)
+		return nil
+	})
+}
+
+func (m *Memoria) EliminarGasto(_ context.Context, eventoID, gastoID string, permitir func(Evento) error) error {
+	return m.escribir(eventoID, func(r *registro) error {
+		if err := permitir(r.evento); err != nil {
+			return err
+		}
+		posicion := slices.IndexFunc(r.gastos, func(g Gasto) bool { return g.ID == gastoID })
+		if posicion < 0 {
+			return ErrGastoNoExiste
+		}
+		r.gastos = slices.Delete(r.gastos, posicion, posicion+1)
+		return nil
+	})
 }

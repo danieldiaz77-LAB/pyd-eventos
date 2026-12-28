@@ -52,6 +52,50 @@ export interface paths {
         patch: operations["actualizar-evento"];
         trace?: never;
     };
+    "/api/eventos/{id}/gastos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista los gastos de un evento
+         * @description Devuelve los gastos del evento en el orden en que se registraron.
+         */
+        get: operations["listar-gastos"];
+        put?: never;
+        /**
+         * Registra un gasto
+         * @description Agrega un gasto al evento. Un evento cerrado responde 422.
+         */
+        post: operations["crear-gasto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}/gastos/{gasto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Elimina un gasto
+         * @description Borra un gasto del evento. Si ya no existe responde 404. Un evento cerrado responde 422.
+         */
+        delete: operations["eliminar-gasto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -168,6 +212,36 @@ export interface components {
              */
             nombre: string;
         };
+        CrearGastoBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/CrearGastoBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description En qué se gastó.
+             * @example Flete de ida
+             */
+            concepto: string;
+            /**
+             * Format: int64
+             * @description Monto en pesos, mayor que cero.
+             * @example 25000
+             */
+            monto: number;
+            /**
+             * @description Si se pagó con el efectivo de la caja del evento.
+             * @example true
+             */
+            pagado_de_caja: boolean;
+            /**
+             * @description Tipo de gasto.
+             * @example transporte
+             * @enum {string}
+             */
+            tipo: "stand" | "patente" | "arriendo" | "transporte" | "estacionamiento" | "colacion" | "otro";
+        };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
             location?: string;
@@ -273,6 +347,47 @@ export interface components {
              */
             nombre: string;
         };
+        Gasto: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/Gasto.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description En qué se gastó.
+             * @example Flete de ida
+             */
+            concepto: string;
+            /**
+             * Format: date-time
+             * @description Cuándo se registró.
+             */
+            creado_en: string;
+            /**
+             * Format: uuid
+             * @description Identificador del gasto.
+             * @example 7c9e6679-7425-40de-944b-e07fc1f90ae7
+             */
+            id: string;
+            /**
+             * Format: int64
+             * @description Monto en pesos.
+             * @example 25000
+             */
+            monto: number;
+            /**
+             * @description Si se pagó con el efectivo de la caja del evento.
+             * @example true
+             */
+            pagado_de_caja: boolean;
+            /**
+             * @description Tipo de gasto.
+             * @example transporte
+             * @enum {string}
+             */
+            tipo: "stand" | "patente" | "arriendo" | "transporte" | "estacionamiento" | "colacion" | "otro";
+        };
         ListarEventosBody: {
             /**
              * Format: uri
@@ -285,6 +400,22 @@ export interface components {
             /**
              * Format: int64
              * @description Cantidad de eventos que cumplen el filtro.
+             * @example 1
+             */
+            total: number;
+        };
+        ListarGastosBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/ListarGastosBody.json
+             */
+            readonly $schema?: string;
+            /** @description Gastos del evento, en el orden en que se registraron. */
+            gastos: components["schemas"]["Gasto"][];
+            /**
+             * Format: int64
+             * @description Cantidad de gastos. No es la suma de los montos.
              * @example 1
              */
             total: number;
@@ -523,6 +654,214 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Evento"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "listar-gastos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListarGastosBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "crear-gasto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrearGastoBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gasto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "eliminar-gasto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+                /** @description Identificador del gasto. */
+                gasto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

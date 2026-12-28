@@ -29,13 +29,14 @@ type Evento struct {
 	ActualizadoEn time.Time `json:"actualizado_en" doc:"Cuándo cambiaron por última vez los datos del evento."`
 }
 
-// CrearEventoBody no incluye estado: todo evento nace planificado.
+// CrearEventoBody no incluye estado: todo evento nace planificado. El máximo de
+// los montos es el mayor entero que JavaScript guarda sin perder precisión.
 type CrearEventoBody struct {
 	Nombre       string `json:"nombre" minLength:"1" maxLength:"200" doc:"Nombre del evento." example:"Feria del Libro de Arte"`
 	Lugar        string `json:"lugar" minLength:"1" maxLength:"200" doc:"Dónde se realiza." example:"Centro Cultural"`
 	FechaInicio  string `json:"fecha_inicio" format:"date" doc:"Primer día del evento." example:"2027-03-10"`
 	FechaFin     string `json:"fecha_fin" format:"date" doc:"Último día del evento. No puede ser anterior al inicio." example:"2027-03-12"`
-	FondoInicial int64  `json:"fondo_inicial" minimum:"0" doc:"Efectivo con que parte la caja, en pesos." example:"50000"`
+	FondoInicial int64  `json:"fondo_inicial" minimum:"0" maximum:"9007199254740991" doc:"Efectivo con que parte la caja, en pesos." example:"50000"`
 }
 
 // ActualizarEventoBody usa punteros para distinguir un campo que no se envió.
@@ -44,7 +45,7 @@ type ActualizarEventoBody struct {
 	Lugar        *string `json:"lugar,omitempty" minLength:"1" maxLength:"200" doc:"Nuevo lugar." example:"Centro Cultural"`
 	FechaInicio  *string `json:"fecha_inicio,omitempty" format:"date" doc:"Nuevo primer día." example:"2027-03-10"`
 	FechaFin     *string `json:"fecha_fin,omitempty" format:"date" doc:"Nuevo último día. No puede quedar antes del inicio." example:"2027-03-12"`
-	FondoInicial *int64  `json:"fondo_inicial,omitempty" minimum:"0" doc:"Nuevo fondo inicial, en pesos." example:"50000"`
+	FondoInicial *int64  `json:"fondo_inicial,omitempty" minimum:"0" maximum:"9007199254740991" doc:"Nuevo fondo inicial, en pesos." example:"50000"`
 	Estado       *string `json:"estado,omitempty" enum:"en_curso" doc:"Solo permite pasar el evento a en_curso." example:"en_curso"`
 }
 

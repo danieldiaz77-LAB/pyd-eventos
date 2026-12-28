@@ -29,6 +29,8 @@ func errorDeDominio(err error) error {
 		return errorDeCampo("path.id", "El evento está cerrado y no admite cambios.")
 	case errors.Is(err, store.ErrEventoNoExiste):
 		return huma.Error404NotFound("Evento no encontrado.")
+	case errors.Is(err, store.ErrGastoNoExiste):
+		return huma.Error404NotFound("Gasto no encontrado.")
 	}
 	slog.Error("error no esperado", "causa", err.Error())
 	return huma.Error500InternalServerError("No se pudo completar la operación.")
