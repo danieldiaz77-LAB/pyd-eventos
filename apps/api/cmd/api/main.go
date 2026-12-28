@@ -53,7 +53,11 @@ func ejecutar() error {
 		return errors.New("DATABASE_URL inválido")
 	}
 	defer base.Close()
-	mux, _ := api.Nueva(base, service.Nuevo(store.NuevaMemoria()), cfg.Entorno)
+	almacen := store.NuevaMemoria()
+	if cfg.Entorno == "dev" {
+		almacen = store.NuevaMemoriaConEjemplos()
+	}
+	mux, _ := api.Nueva(base, service.Nuevo(almacen), cfg.Entorno)
 	protegido, err := api.Proteger(ctx, cfg.AuthJWKSURL, mux)
 	if err != nil {
 		return errors.New("AUTH_JWKS_URL inválido")
