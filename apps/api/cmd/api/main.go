@@ -15,6 +15,8 @@ import (
 
 	"github.com/danieldiaz77-LAB/pyd-eventos/apps/api/internal/api"
 	"github.com/danieldiaz77-LAB/pyd-eventos/apps/api/internal/config"
+	"github.com/danieldiaz77-LAB/pyd-eventos/apps/api/internal/service"
+	"github.com/danieldiaz77-LAB/pyd-eventos/apps/api/internal/store"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -51,7 +53,7 @@ func ejecutar() error {
 		return errors.New("DATABASE_URL inválido")
 	}
 	defer base.Close()
-	mux, _ := api.Nueva(base, cfg.Entorno)
+	mux, _ := api.Nueva(base, service.Nuevo(store.NuevaMemoria()), cfg.Entorno)
 	protegido, err := api.Proteger(ctx, cfg.AuthJWKSURL, mux)
 	if err != nil {
 		return errors.New("AUTH_JWKS_URL inválido")

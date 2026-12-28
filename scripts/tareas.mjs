@@ -149,6 +149,8 @@ switch (process.argv[2]) {
       'TestServidorWebReal',
       'TestContratoDelBinario',
       'TestAutenticacionBinarioReal',
+      'TestEventosReal',
+      'TestFechasSinZonaHoraria',
       'TestRechazosDeArranque',
       'TestSaludYDisponibilidad',
       'TestAislamientoDeEsquemas',

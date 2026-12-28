@@ -6,7 +6,7 @@ import (
 )
 
 func main() {
-	_, contrato := api.Nueva(nil, "dev")
+	_, contrato := api.Nueva(nil, nil, "dev")
 	datos, err := contrato.OpenAPI().YAML()
 	if err != nil {
 		panic(err)
