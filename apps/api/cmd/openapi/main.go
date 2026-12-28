@@ -8,10 +8,10 @@ import (
 func main() {
 	_, contrato := api.Nueva(nil, nil, "dev")
 	datos, err := contrato.OpenAPI().YAML()
-	if err != nil {
-		panic(err)
+	if err == nil {
+		_, err = os.Stdout.Write(datos)
 	}
-	if _, err = os.Stdout.Write(datos); err != nil {
+	if err != nil {
 		panic(err)
 	}
 }
