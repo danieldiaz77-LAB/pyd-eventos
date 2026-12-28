@@ -115,7 +115,7 @@ func TestProtegerExigeTokenValidoSalvoSalud(t *testing.T) {
 	}
 }
 
-func TestProtegerSinJWKSNoEnvuelve(t *testing.T) {
+func TestProtegerSinJWKSDejaPasar(t *testing.T) {
 	destino := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusTeapot) })
 	protegido, err := Proteger(context.Background(), "  ", destino)
 	if err != nil {
