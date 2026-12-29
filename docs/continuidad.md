@@ -256,6 +256,7 @@ Son las mismas que en pyd-compras: `package.json`, `lefthook.yml`, `.prettierign
 - **Rama:** `chore/go-1.26.12-vite-8.1.7`. **Base:** `main` en `a7908bc`. **Responsable:** Eduardo.
 - **Motivo:** Go 1.26.12 corrige fallas de seguridad en `mime`, `mime/multipart` y `net/http`; Vite 8.1.7 corrige GHSA-p4f5-76q4-ffq7 (CRITICAL). Son las mismas versiones que usa `ejecu-productos`.
 - **Qué cambió:** toolchain de Go, `go-version` del CI (2 jobs), imagen `golang` de build de los 3 Dockerfiles (ahora `alpine3.24`), Vite en el catalog y el lockfile, y la guía de herramientas de Windows.
+- **Imagen de migraciones:** `busybox`, `busybox-binsh` y `ssl_client` pasan de 1.37.0-r31 a 1.37.0-r34. Alpine retiró la r31 y la imagen ya no se podía construir.
 - **Sin cambios:** código de la API y del frontend, contrato, migraciones, imágenes finales (distroless y `alpine:3.23.7`) y umbrales del pipeline.
 
 ### Siguiente paso
