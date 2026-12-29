@@ -19,8 +19,9 @@ import (
 )
 
 // servidorJWKS publica una llave Ed25519 generada en la prueba y devuelve su URL
-// y una función que firma tokens con la vigencia indicada (negativa = vencido).
-func servidorJWKS(t *testing.T) (string, func(time.Duration) string) {
+// y una función que firma tokens con la vigencia indicada (negativa = vencido) y
+// los permisos en el claim `permisos`, como los entrega Identidad.
+func servidorJWKS(t *testing.T) (string, func(time.Duration, ...string) string) {
 	t.Helper()
 	publica, privada, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
@@ -38,8 +39,12 @@ func servidorJWKS(t *testing.T) (string, func(time.Duration) string) {
 		_, _ = w.Write(cuerpo)
 	}))
 	t.Cleanup(servidor.Close)
-	firmar := func(vigencia time.Duration) string {
-		token := jwt.NewWithClaims(jwt.SigningMethodEdDSA, jwt.RegisteredClaims{Subject: "usuario-e2e", ExpiresAt: jwt.NewNumericDate(time.Now().Add(vigencia))})
+	firmar := func(vigencia time.Duration, permisos ...string) string {
+		token := jwt.NewWithClaims(jwt.SigningMethodEdDSA, jwt.MapClaims{
+			"sub":      "usuario-e2e",
+			"exp":      time.Now().Add(vigencia).Unix(),
+			"permisos": permisos,
+		})
 		token.Header["kid"] = "llave-e2e"
 		firmado, err := token.SignedString(privada)
 		if err != nil {

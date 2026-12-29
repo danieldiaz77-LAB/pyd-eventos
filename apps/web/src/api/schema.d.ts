@@ -4,6 +4,138 @@
  */
 
 export interface paths {
+    "/api/eventos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista los eventos
+         * @description Devuelve los eventos, del más reciente al más antiguo. Se puede filtrar por estado.
+         */
+        get: operations["listar-eventos"];
+        put?: never;
+        /**
+         * Crea un evento
+         * @description Crea un evento, que siempre nace planificado.
+         */
+        post: operations["crear-evento"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtiene un evento
+         * @description Devuelve un evento por su identificador.
+         */
+        get: operations["obtener-evento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edita un evento
+         * @description Cambia solo los campos enviados. El estado solo puede pasar a en_curso. Un evento cerrado responde 422.
+         */
+        patch: operations["actualizar-evento"];
+        trace?: never;
+    };
+    "/api/eventos/{id}/gastos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista los gastos de un evento
+         * @description Devuelve los gastos del evento en el orden en que se registraron.
+         */
+        get: operations["listar-gastos"];
+        put?: never;
+        /**
+         * Registra un gasto
+         * @description Agrega un gasto al evento. Un evento cerrado responde 422.
+         */
+        post: operations["crear-gasto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}/gastos/{gasto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Elimina un gasto
+         * @description Borra un gasto del evento. Si ya no existe responde 404. Un evento cerrado responde 422.
+         */
+        delete: operations["eliminar-gasto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}/mercaderia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista la mercadería de un evento
+         * @description Devuelve las unidades cargadas y devueltas de cada producto.
+         */
+        get: operations["listar-mercaderia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}/mercaderia/{producto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Guarda las unidades de un producto
+         * @description Deja al producto con las cantidades enviadas, que son totales. Repetir la petición da el mismo resultado. No mueve el stock ni comprueba que el producto exista. Un evento cerrado responde 422.
+         */
+        put: operations["guardar-mercaderia"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -42,6 +174,114 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActualizarEventoBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/ActualizarEventoBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description Solo permite pasar el evento a en_curso.
+             * @example en_curso
+             * @enum {string}
+             */
+            estado?: "en_curso";
+            /**
+             * Format: date
+             * @description Nuevo último día. No puede quedar antes del inicio.
+             * @example 2027-03-12
+             */
+            fecha_fin?: string;
+            /**
+             * Format: date
+             * @description Nuevo primer día.
+             * @example 2027-03-10
+             */
+            fecha_inicio?: string;
+            /**
+             * Format: int64
+             * @description Nuevo fondo inicial, en pesos.
+             * @example 50000
+             */
+            fondo_inicial?: number;
+            /**
+             * @description Nuevo lugar.
+             * @example Centro Cultural
+             */
+            lugar?: string;
+            /**
+             * @description Nuevo nombre.
+             * @example Feria del Libro de Arte
+             */
+            nombre?: string;
+        };
+        CrearEventoBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/CrearEventoBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: date
+             * @description Último día del evento. No puede ser anterior al inicio.
+             * @example 2027-03-12
+             */
+            fecha_fin: string;
+            /**
+             * Format: date
+             * @description Primer día del evento.
+             * @example 2027-03-10
+             */
+            fecha_inicio: string;
+            /**
+             * Format: int64
+             * @description Efectivo con que parte la caja, en pesos.
+             * @example 50000
+             */
+            fondo_inicial: number;
+            /**
+             * @description Dónde se realiza.
+             * @example Centro Cultural
+             */
+            lugar: string;
+            /**
+             * @description Nombre del evento.
+             * @example Feria del Libro de Arte
+             */
+            nombre: string;
+        };
+        CrearGastoBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/CrearGastoBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description En qué se gastó.
+             * @example Flete de ida
+             */
+            concepto: string;
+            /**
+             * Format: int64
+             * @description Monto en pesos, mayor que cero.
+             * @example 25000
+             */
+            monto: number;
+            /**
+             * @description Si se pagó con el efectivo de la caja del evento.
+             * @example true
+             */
+            pagado_de_caja: boolean;
+            /**
+             * @description Tipo de gasto.
+             * @example transporte
+             * @enum {string}
+             */
+            tipo: "stand" | "patente" | "arriendo" | "transporte" | "estacionamiento" | "colacion" | "otro";
+        };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
             location?: string;
@@ -89,6 +329,199 @@ export interface components {
              */
             type: string;
         };
+        Evento: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/Evento.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: date-time
+             * @description Cuándo cambiaron por última vez los datos del evento.
+             */
+            actualizado_en: string;
+            /**
+             * Format: date-time
+             * @description Cuándo se creó.
+             */
+            creado_en: string;
+            /**
+             * @description Estado del evento. Un evento cerrado no admite cambios.
+             * @example planificado
+             * @enum {string}
+             */
+            estado: "planificado" | "en_curso" | "cerrado";
+            /**
+             * Format: date
+             * @description Último día del evento.
+             * @example 2027-03-12
+             */
+            fecha_fin: string;
+            /**
+             * Format: date
+             * @description Primer día del evento.
+             * @example 2027-03-10
+             */
+            fecha_inicio: string;
+            /**
+             * Format: int64
+             * @description Efectivo con que parte la caja, en pesos.
+             * @example 50000
+             */
+            fondo_inicial: number;
+            /**
+             * Format: uuid
+             * @description Identificador del evento.
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @description Dónde se realiza.
+             * @example Centro Cultural
+             */
+            lugar: string;
+            /**
+             * @description Nombre del evento.
+             * @example Feria del Libro de Arte
+             */
+            nombre: string;
+        };
+        Gasto: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/Gasto.json
+             */
+            readonly $schema?: string;
+            /**
+             * @description En qué se gastó.
+             * @example Flete de ida
+             */
+            concepto: string;
+            /**
+             * Format: date-time
+             * @description Cuándo se registró.
+             */
+            creado_en: string;
+            /**
+             * Format: uuid
+             * @description Identificador del gasto.
+             * @example 7c9e6679-7425-40de-944b-e07fc1f90ae7
+             */
+            id: string;
+            /**
+             * Format: int64
+             * @description Monto en pesos.
+             * @example 25000
+             */
+            monto: number;
+            /**
+             * @description Si se pagó con el efectivo de la caja del evento.
+             * @example true
+             */
+            pagado_de_caja: boolean;
+            /**
+             * @description Tipo de gasto.
+             * @example transporte
+             * @enum {string}
+             */
+            tipo: "stand" | "patente" | "arriendo" | "transporte" | "estacionamiento" | "colacion" | "otro";
+        };
+        GuardarMercaderiaBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/GuardarMercaderiaBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Total de unidades que se llevaron al evento.
+             * @example 40
+             */
+            cargada: number;
+            /**
+             * Format: int64
+             * @description Total de unidades que volvieron. No puede superar a las cargadas.
+             * @example 3
+             */
+            devuelta: number;
+        };
+        ListarEventosBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/ListarEventosBody.json
+             */
+            readonly $schema?: string;
+            /** @description Eventos que cumplen el filtro, del más reciente al más antiguo. */
+            eventos: components["schemas"]["Evento"][];
+            /**
+             * Format: int64
+             * @description Cantidad de eventos que cumplen el filtro.
+             * @example 1
+             */
+            total: number;
+        };
+        ListarGastosBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/ListarGastosBody.json
+             */
+            readonly $schema?: string;
+            /** @description Gastos del evento, en el orden en que se registraron. */
+            gastos: components["schemas"]["Gasto"][];
+            /**
+             * Format: int64
+             * @description Cantidad de gastos. No es la suma de los montos.
+             * @example 1
+             */
+            total: number;
+        };
+        ListarMercaderiaBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/ListarMercaderiaBody.json
+             */
+            readonly $schema?: string;
+            /** @description Una línea por producto. */
+            mercaderia: components["schemas"]["Mercaderia"][];
+            /**
+             * Format: int64
+             * @description Cantidad de productos. No es la suma de las unidades.
+             * @example 1
+             */
+            total: number;
+        };
+        Mercaderia: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/schemas/Mercaderia.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Unidades que se llevaron al evento.
+             * @example 40
+             */
+            cargada: number;
+            /**
+             * Format: int64
+             * @description Unidades que volvieron.
+             * @example 3
+             */
+            devuelta: number;
+            /**
+             * Format: uuid
+             * @description Identificador del producto en el servicio de Productos.
+             * @example 9b2b6c1e-4f3a-4c1d-9a7e-2f5b8c3d1e4f
+             */
+            producto_id: string;
+        };
         SaludBody: {
             /**
              * Format: uri
@@ -111,6 +544,616 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "listar-eventos": {
+        parameters: {
+            query?: {
+                /** @description Filtra por estado. Sin él, devuelve todos. */
+                estado?: "planificado" | "en_curso" | "cerrado";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListarEventosBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "crear-evento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrearEventoBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evento"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "obtener-evento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evento"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "actualizar-evento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActualizarEventoBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evento"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "listar-gastos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListarGastosBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "crear-gasto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrearGastoBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gasto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "eliminar-gasto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+                /** @description Identificador del gasto. */
+                gasto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "listar-mercaderia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListarMercaderiaBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "guardar-mercaderia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del evento. */
+                id: string;
+                /** @description Identificador del producto en el servicio de Productos. */
+                producto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarMercaderiaBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mercaderia"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "get-healthz": {
         parameters: {
             query?: never;

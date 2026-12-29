@@ -129,7 +129,7 @@ func levantarEntorno(t *testing.T) (*httptest.Server, *pgxpool.Pool) {
 	if err := pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM goose_db_version WHERE version_id = 1 AND is_applied)").Scan(&aplicada); err != nil || !aplicada {
 		t.Fatalf("la migración 00001 no quedó aplicada en el esquema: %v, %v", aplicada, err)
 	}
-	handler, _ := api.Nueva(pool, "test")
+	handler, _ := api.Nueva(pool, nil, "test")
 	servidor := httptest.NewServer(handler)
 	t.Cleanup(servidor.Close)
 	return servidor, pool

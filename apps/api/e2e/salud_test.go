@@ -85,6 +85,7 @@ func TestSaludReal(t *testing.T) {
 	cerrar := iniciar(t, "test", base)
 	consultar(t, "/readyz", 200)
 	consultar(t, "/api/openapi.yaml", 200)
+	consultar(t, "/api/docs", 200)
 	var grupo sync.WaitGroup
 	for i := 0; i < 8; i++ {
 		grupo.Add(1)
