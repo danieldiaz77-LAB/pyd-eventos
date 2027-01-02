@@ -43,3 +43,5 @@ overrides:
   'tldts-core': '7.4.20'
   'tldts': '7.4.19'
   'undici-types': '6.21.0'
+  # Seguridad: GHSA-2xrw-5p2q-h55j (alta); llega por openapi-typescript.
+  'js-yaml': '4.3.3'
